@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
-import { swaggerSpec } from './docs/swagger';
+import { swaggerSpec, swaggerUiOptions } from './docs/swagger';
 import healthRoutes from './routes/health.routes';
 import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
@@ -19,7 +19,7 @@ app.use(express.json());
 app.get('/api-docs.json', (_req, res) => {
   res.json(swaggerSpec);
 });
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
 
 app.use('/health', healthRoutes);
 app.use('/api/auth', authRoutes);
