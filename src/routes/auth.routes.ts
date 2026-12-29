@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as authController from '../controllers/auth.controller';
 import { authenticate } from '../middlewares/auth';
 import { validate } from '../middlewares/validate';
-import { loginSchema, registerSchema } from '../validators/auth.validator';
+import { loginSchema, refreshTokenSchema, registerSchema } from '../validators/auth.validator';
 
 const router = Router();
 
@@ -26,7 +26,13 @@ const router = Router();
  *           type: object
  *           properties:
  *             user: { $ref: '#/components/schemas/User' }
- *             token: { type: string }
+ *             accessToken: { type: string }
+ *             refreshToken: { type: string }
+ *     RefreshTokenInput:
+ *       type: object
+ *       required: [refreshToken]
+ *       properties:
+ *         refreshToken: { type: string }
  */
 
 /**
@@ -62,7 +68,7 @@ router.post('/register', validate({ body: registerSchema }), authController.regi
  * /api/auth/login:
  *   post:
  *     tags: [Auth]
- *     summary: Log in and get a JWT
+ *     summary: Log in and get an access token and a refresh token
  *     requestBody:
  *       required: true
  *       content:
@@ -83,6 +89,53 @@ router.post('/register', validate({ body: registerSchema }), authController.regi
  *       401: { description: Invalid email or password, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
  */
 router.post('/login', validate({ body: loginSchema }), authController.login);
+
+/**
+ * @openapi
+ * /api/auth/refresh:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Exchange a refresh token for new tokens (each refresh token works once)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/RefreshTokenInput' }
+ *     responses:
+ *       200:
+ *         description: New tokens
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     accessToken: { type: string }
+ *                     refreshToken: { type: string }
+ *       400: { description: Validation failed, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+ *       401: { description: Invalid, expired or already used refresh token, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+ */
+router.post('/refresh', validate({ body: refreshTokenSchema }), authController.refresh);
+
+/**
+ * @openapi
+ * /api/auth/logout:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Log out by invalidating the refresh token
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/RefreshTokenInput' }
+ *     responses:
+ *       204: { description: Logged out }
+ *       400: { description: Validation failed, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+ *       401: { description: Invalid, expired or already used refresh token, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+ */
+router.post('/logout', validate({ body: refreshTokenSchema }), authController.logout);
 
 /**
  * @openapi
