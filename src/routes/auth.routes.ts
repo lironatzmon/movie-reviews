@@ -79,6 +79,13 @@ router.post('/register', validate({ body: registerSchema }), authController.regi
  *             properties:
  *               email: { type: string, format: email, example: liron@example.com }
  *               password: { type: string, example: secret123 }
+ *           examples:
+ *             admin:
+ *               summary: Demo admin (npm run seed)
+ *               value: { email: admin@example.com, password: admin1234 }
+ *             user:
+ *               summary: Demo user (npm run seed)
+ *               value: { email: user@example.com, password: user12345 }
  *     responses:
  *       200:
  *         description: Logged in

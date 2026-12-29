@@ -1,5 +1,15 @@
 import path from 'path';
 import swaggerJsdoc from 'swagger-jsdoc';
+import { SwaggerUiOptions } from 'swagger-ui-express';
+
+export const swaggerUiOptions: SwaggerUiOptions = {
+  swaggerOptions: {
+    persistAuthorization: true,
+    tryItOutEnabled: true,
+    displayRequestDuration: true,
+    defaultModelsExpandDepth: -1,
+  },
+};
 
 export const swaggerSpec = swaggerJsdoc({
   definition: {

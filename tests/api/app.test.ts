@@ -35,4 +35,22 @@ describe('app', () => {
 
     expect(res.status).toBe(200);
   });
+
+  it('configures Swagger UI for smooth demos', async () => {
+    const res = await request(app).get('/api-docs/swagger-ui-init.js');
+
+    expect(res.text).toMatch(/"persistAuthorization": true/);
+    expect(res.text).toMatch(/"tryItOutEnabled": true/);
+    expect(res.text).toMatch(/"displayRequestDuration": true/);
+    expect(res.text).toMatch(/"defaultModelsExpandDepth": -1/);
+  });
+
+  it('offers the seeded users as login examples', async () => {
+    const { paths } = (await request(app).get('/api-docs.json')).body;
+
+    const { examples } = paths['/api/auth/login'].post.requestBody.content['application/json'];
+
+    expect(examples.admin.value).toEqual({ email: 'admin@example.com', password: 'admin1234' });
+    expect(examples.user.value).toEqual({ email: 'user@example.com', password: 'user12345' });
+  });
 });
