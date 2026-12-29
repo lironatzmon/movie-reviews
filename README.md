@@ -16,17 +16,19 @@ npm run dev
 ```
 
 - API: http://localhost:3000/api
-- Swagger UI: http://localhost:3000/api-docs (click **Authorize** and paste the token from login)
+- Swagger UI: http://localhost:3000/api-docs (click **Authorize** and paste the `accessToken` from login)
 - OpenAPI JSON: http://localhost:3000/api-docs.json
 
 ### Environment variables
 
-| Variable         | Description               | Example                                   |
-| ---------------- | ------------------------- | ----------------------------------------- |
-| `PORT`           | Server port               | `3000`                                    |
-| `MONGO_URI`      | MongoDB connection string | `mongodb://localhost:27017/movie-reviews` |
-| `JWT_SECRET`     | Secret for signing tokens | any long random string                    |
-| `JWT_EXPIRES_IN` | Token lifetime            | `1d`                                      |
+| Variable                   | Description               | Example                                   |
+| -------------------------- | ------------------------- | ----------------------------------------- |
+| `PORT`                     | Server port               | `3000`                                    |
+| `MONGO_URI`                | MongoDB connection string | `mongodb://localhost:27017/movie-reviews` |
+| `JWT_SECRET`               | Secret for access tokens  | any long random string                    |
+| `JWT_EXPIRES_IN`           | Access token lifetime     | `15m`                                     |
+| `REFRESH_TOKEN_SECRET`     | Secret for refresh tokens | another long random string                |
+| `REFRESH_TOKEN_EXPIRES_IN` | Refresh token lifetime    | `7d`                                      |
 
 ### Demo data
 
@@ -57,6 +59,8 @@ errors are `{ error: { message, details? } }`.
 | ------------ | ------------------------------ | ----------------------------------------------------------------------- |
 | POST         | `/api/auth/register`           | Public                                                                  |
 | POST         | `/api/auth/login`              | Public                                                                  |
+| POST         | `/api/auth/refresh`            | Refresh token in the body — returns new tokens                          |
+| POST         | `/api/auth/logout`             | Refresh token in the body                                               |
 | GET          | `/api/auth/me`                 | Logged in                                                               |
 | GET          | `/api/movies`                  | Public — `search`, `genre`, `year`, `director`, `page`, `limit`, `sort` |
 | GET          | `/api/movies/:id`              | Public — includes `averageRating` and `reviewsCount`                    |
@@ -84,12 +88,17 @@ The assignment leaves several points open on purpose. This is what we decided:
   An admin cannot change their own role or delete themselves, so the system is never left without an admin.
 - **Tokens reflect the current user.** Every authenticated request loads the user from the database,
   so a deleted user is rejected immediately and role changes apply without logging in again.
+- **Short access token, single-use refresh token.** The access token lives 15 minutes. The refresh token is replaced
+  on every use, and only its hash is stored on the user, one per logged-in device (up to 5).
+  Sending a refresh token that was already used may mean it was stolen, so all of the user's sessions end.
+  Logout invalidates the refresh token; the access token stays valid until it expires.
 - **Ratings** are from 1 to 10 in steps of 0.5 (8.5 is valid, 8.3 is not).
 - **One review per user per movie** (unique index, duplicate → 409).
 - **Average rating** and **review count** are stored on the movie and recalculated with an aggregation
   after every review create/update/delete. Reads stay fast and the values are always consistent.
 - **Cascading deletes.** Deleting a movie deletes its reviews. Deleting a user deletes their reviews
-  and recalculates the ratings of the affected movies.
+  and recalculates the ratings of the affected movies. Movies the user added stay in the catalog, because they also
+  hold other users' reviews; from then on only an admin can edit them.
 - **Security.** Passwords are hashed with bcrypt and never returned. `helmet` and `cors` are enabled.
   Input is validated with Zod; invalid ids return 400 instead of 500.
 

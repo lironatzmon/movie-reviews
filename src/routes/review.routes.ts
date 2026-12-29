@@ -15,12 +15,19 @@ const router = Router();
  * @openapi
  * components:
  *   schemas:
- *     ReviewInput:
+ *     ReviewUpdate:
  *       type: object
- *       required: [rating, text]
+ *       description: Send only the fields to change (at least one)
+ *       minProperties: 1
  *       properties:
  *         rating: { type: number, minimum: 1, maximum: 10, multipleOf: 0.5, example: 8.5 }
  *         text: { type: string, minLength: 1, maxLength: 2000, example: Loved it }
+ *     ReviewInput:
+ *       allOf:
+ *         - $ref: '#/components/schemas/ReviewUpdate'
+ *         - type: object
+ *           description: A new review
+ *           required: [rating, text]
  *     Review:
  *       allOf:
  *         - $ref: '#/components/schemas/ReviewInput'
@@ -137,7 +144,7 @@ router.get(
  *       required: true
  *       content:
  *         application/json:
- *           schema: { $ref: '#/components/schemas/ReviewInput' }
+ *           schema: { $ref: '#/components/schemas/ReviewUpdate' }
  *     responses:
  *       200: { $ref: '#/components/responses/ReviewResponse' }
  *       400: { $ref: '#/components/responses/BadRequest' }

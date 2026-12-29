@@ -15,9 +15,10 @@ const router = Router();
  * @openapi
  * components:
  *   schemas:
- *     MovieInput:
+ *     MovieUpdate:
  *       type: object
- *       required: [title, releaseYear, genres, director]
+ *       description: Send only the fields to change (at least one)
+ *       minProperties: 1
  *       properties:
  *         title: { type: string, example: Inception }
  *         releaseYear: { type: integer, minimum: 1888, example: 2010 }
@@ -25,6 +26,12 @@ const router = Router();
  *         director: { type: string, example: Christopher Nolan }
  *         actors: { type: array, items: { type: string } }
  *         description: { type: string }
+ *     MovieInput:
+ *       allOf:
+ *         - $ref: '#/components/schemas/MovieUpdate'
+ *         - type: object
+ *           description: A new movie
+ *           required: [title, releaseYear, genres, director]
  *     Movie:
  *       allOf:
  *         - $ref: '#/components/schemas/MovieInput'
@@ -113,7 +120,7 @@ router
  *       required: true
  *       content:
  *         application/json:
- *           schema: { $ref: '#/components/schemas/MovieInput' }
+ *           schema: { $ref: '#/components/schemas/MovieUpdate' }
  *     responses:
  *       200: { $ref: '#/components/responses/MovieResponse' }
  *       400: { $ref: '#/components/responses/BadRequest' }

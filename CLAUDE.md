@@ -27,7 +27,7 @@ Mongoose stays on v8: v9 (driver 7) fails to connect inside Jest.
 - Express 5: async controllers can just `throw` / reject — errors reach `errorHandler` automatically (no asyncHandler).
 - `src/middlewares/validate.ts` — `validate({ body?, params?, query? })` with Zod schemas
 - `src/middlewares/errorHandler.ts` — the only place that formats errors
-- `src/utils/jwt.ts` — `signToken({ id, role })`, `verifyToken(token)`
+- `src/utils/jwt.ts` — `signToken({ id, role })`, `verifyToken(token)` for access tokens; `signRefreshToken(userId)`, `verifyRefreshToken(token)`
 - `src/middlewares/auth.ts` — `authenticate` (verifies JWT, loads the user from DB, sets `req.user = { id, role }`; deleted user → 401), `authorize(...roles)`
 - `src/validators/common.validator.ts` — `objectIdSchema`, `idParamsSchema`, `paginationQuerySchema`
 - `src/models/toJSON.ts` — `toJSONOptions`: pass as `toJSON` option in every schema (`id` not `_id`, no `__v`)
@@ -62,5 +62,5 @@ Mongoose stays on v8: v9 (driver 7) fails to connect inside Jest.
 
 ## Ownership split
 
-- **Liron**: stage 1 infra, Auth (register/login/me), Users admin, Swagger setup, README, CI.
+- **Liron**: stage 1 infra, Auth (register/login/refresh/logout/me), Users admin, Swagger setup, README, CI.
 - **Rom**: Movies, Reviews, rating calculation (see `docs/tasks-rom.md`).

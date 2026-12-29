@@ -17,6 +17,19 @@ describe('app', () => {
     expect(res.body.paths['/health']).toBeDefined();
   });
 
+  it.each([
+    ['/api/movies/{id}', 'MovieUpdate'],
+    ['/api/reviews/{id}', 'ReviewUpdate'],
+  ])('documents PUT %s as a partial update', async (path, name) => {
+    const { paths, components } = (await request(app).get('/api-docs.json')).body;
+
+    const { $ref } = paths[path].put.requestBody.content['application/json'].schema;
+
+    expect($ref).toBe(`#/components/schemas/${name}`);
+    expect(components.schemas[name].required).toBeUndefined();
+    expect(Object.keys(components.schemas[name].properties).length).toBeGreaterThan(0);
+  });
+
   it('serves Swagger UI', async () => {
     const res = await request(app).get('/api-docs/');
 
