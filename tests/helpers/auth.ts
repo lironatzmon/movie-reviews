@@ -13,7 +13,10 @@ export async function createUser(role: Role = 'user') {
     password: 'secret123',
   });
   if (role !== 'user') await User.updateOne({ _id: user.id }, { role });
-  const { token } = await authService.login({ email: user.email, password: 'secret123' });
+  const { accessToken: token } = await authService.login({
+    email: user.email,
+    password: 'secret123',
+  });
   return { id: user.id as string, email: user.email, role, token };
 }
 

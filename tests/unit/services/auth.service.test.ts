@@ -19,11 +19,11 @@ describe('authService.register', () => {
     ).rejects.toMatchObject({ statusCode: 409 });
   });
 
-  it('hashes the password and returns a token for the new user', async () => {
+  it('hashes the password and returns an access token for the new user', async () => {
     UserMock.exists.mockResolvedValue(null);
     UserMock.create.mockResolvedValue(fakeUser as never);
 
-    const { token } = await authService.register({
+    const { accessToken } = await authService.register({
       name: 'A',
       email: 'a@b.com',
       password: 'secret123',
@@ -32,7 +32,7 @@ describe('authService.register', () => {
     const saved = UserMock.create.mock.calls[0][0] as unknown as { password: string };
     expect(saved.password).not.toBe('secret123');
     expect(await bcrypt.compare('secret123', saved.password)).toBe(true);
-    expect(verifyToken(token)).toEqual({ id: fakeUser.id, role: 'user' });
+    expect(verifyToken(accessToken)).toEqual({ id: fakeUser.id, role: 'user' });
   });
 });
 
